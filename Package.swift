@@ -10,12 +10,14 @@ let package = Package(
         .library(name: "HiveDesign", targets: ["HiveDesign"]),
     ],
     dependencies: [
-        // The "How to use" guide's data and rules (Guide, GuideLaunch); its views live here.
-        .package(url: "https://github.com/ndabney562/hive-kit", from: "1.23.0"),
+        // The "How to use" guide's data and rules (Guide, GuideLaunch) and paid add-ons (HiveEntitlements); their views live here.
+        .package(url: "https://github.com/ndabney562/hive-kit", from: "1.36.0"),
     ],
     targets: [
-        .target(name: "HiveDesign", dependencies: [.product(name: "HiveKit", package: "hive-kit")],
+        .target(name: "HiveDesign", dependencies: [.product(name: "HiveKit", package: "hive-kit"),
+                                                  .product(name: "HiveEntitlements", package: "hive-kit")],
                 resources: [.process("Resources/Icons.xcassets")]),
-        .testTarget(name: "HiveDesignTests", dependencies: ["HiveDesign", .product(name: "HiveKit", package: "hive-kit")]),
+        .testTarget(name: "HiveDesignTests", dependencies: ["HiveDesign", .product(name: "HiveKit", package: "hive-kit"),
+                                                        .product(name: "HiveEntitlements", package: "hive-kit")]),
     ]
 )
