@@ -18,3 +18,4 @@ The Hive apps' shared look as a Swift package (Noah, 2026-11-04: "standardize th
 - [x] Every Hive app on the 1.3.0 look (HiveRounds, HiveScore with the Optimize slider, HiveTempo, HiveMind), screenshots before and after
 - [x] 1.7.0: "How to use" guide views (guide sheet with search, card steps, What's new / welcome sheet, top ☰ row)
 - [x] Every Hive app ships its How to use cards (HiveScore, HiveTempo, HiveRounds, HiveMind, HiveBeat, HiveWorld)
+- [x] 1.11.0: paid add-on views (paywall sheet, locked card, gate) on hive-kit HiveEntitlements
