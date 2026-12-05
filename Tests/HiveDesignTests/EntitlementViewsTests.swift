@@ -24,6 +24,23 @@ struct EntitlementViewsTests {
         #expect(HiveLockedCard.title(.creator) == "Hive Creator is a bundle")
     }
 
+    /// SubscriptionStoreView shows one subscription group, so each paywall picker holds one group's plans.
+    @Test func paywallSplitsPlansByGroup() {
+        let config = EntitlementConfig.proposedHive(privacyURL: URL(string: "https://example.com/privacy")!)
+        let p = "com.noahdabney.hive."
+        #expect(HivePaywallPlans.groups(for: .studio, in: config) == [
+            HivePaywallPlans(title: "HiveStudio", productIDs: [p + "studio.monthly", p + "studio.yearly"]),
+            HivePaywallPlans(title: "Bundles", productIDs: [p + "creator.monthly", p + "creator.yearly",
+                                                            p + "pro.monthly", p + "pro.yearly"]),
+        ])
+        #expect(HivePaywallPlans.groups(for: .beat, in: config).map(\.productIDs) == [
+            [p + "beat.monthly", p + "beat.yearly"], [p + "pro.monthly", p + "pro.yearly"],
+        ])
+        #expect(HivePaywallPlans.groups(for: .pro, in: config) == [
+            HivePaywallPlans(title: "Hive Pro", productIDs: [p + "pro.monthly", p + "pro.yearly"]),
+        ])
+    }
+
     /// Hosts the gate in a window and records whether its content was put on screen.
     private func contentShown(holding active: Set<Entitlement>, gate entitlement: Entitlement) -> Bool {
         let seen = Seen()
