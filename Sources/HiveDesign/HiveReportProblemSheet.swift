@@ -16,6 +16,8 @@ public struct HiveReportProblemSheet: View {
     @State private var note = ""
     @State private var screenshotData: Data?
     @State private var selectedPhoto: PhotosPickerItem?
+    @State private var loadingScreenshot = false
+    @State private var photoLoadGeneration = 0
     @State private var submitting = false
     @State private var errorMessage: String?
 
@@ -56,18 +58,34 @@ public struct HiveReportProblemSheet: View {
                         )
                     }
                     .onChange(of: selectedPhoto) { _, item in
-                        guard let item else { return }
+                        photoLoadGeneration += 1
+                        let generation = photoLoadGeneration
+                        guard let item else {
+                            loadingScreenshot = false
+                            screenshotData = nil
+                            return
+                        }
+                        loadingScreenshot = true
+                        screenshotData = nil
                         Task {
-                            screenshotData = try? await item.loadTransferable(type: Data.self)
+                            let data = try? await item.loadTransferable(type: Data.self)
+                            guard generation == photoLoadGeneration else { return }
+                            screenshotData = data
+                            loadingScreenshot = false
                         }
                     }
 
-                    if hasScreenshot {
+                    if loadingScreenshot {
+                        Label("Loading screenshot…", systemImage: "hourglass")
+                            .foregroundStyle(.secondary)
+                    } else if hasScreenshot {
                         HStack {
                             Label("Screenshot attached", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.secondary)
                             Spacer()
                             Button("Remove", role: .destructive) {
+                                photoLoadGeneration += 1
+                                loadingScreenshot = false
                                 screenshotData = nil
                                 selectedPhoto = nil
                             }
@@ -93,7 +111,7 @@ public struct HiveReportProblemSheet: View {
                     Button(submitting ? "Sending…" : "Send") {
                         submit()
                     }
-                    .disabled(submitting || note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(submitting || loadingScreenshot || note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("report-problem-send")
                 }
             }
