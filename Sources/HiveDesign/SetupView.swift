@@ -112,12 +112,12 @@ public struct HiveSetupView: View {
 
 #Preview("Setup: step 2 of 3, resumed") {
     @Previewable @State var setup = HiveSetup(steps: [
-        SetupStep(id: "github", title: "Sign in to GitHub", why: "HiveTempo reads today's plan from your repo.",
+        SetupStep(id: "github", title: "Sign in to GitHub", why: "HiveMind AI reads today's plan from your repo.",
                   required: true, action: "Sign in"),
         SetupStep(id: "alerts", title: "Allow notifications", why: "Briefings and nudges ring with sound.",
-                  permission: "iOS asks: \"HiveTempo\" Would Like to Send You Notifications", action: "Allow"),
+                  permission: "iOS asks: \"HiveMind AI\" Would Like to Send You Notifications", action: "Allow"),
         SetupStep(id: "icloud", title: "Check iCloud", why: "Ticks sync between this iPhone and the Mac.", action: "Check"),
     ], states: ["github": .done], resumed: true)
-    HiveSetupView(setup: $setup, appName: "HiveTempo", run: { _ in true }, finish: {})
+    HiveSetupView(setup: $setup, appName: "HiveMind AI", run: { _ in true }, finish: {})
 }
 #endif
