@@ -1,10 +1,10 @@
 #if canImport(UIKit)
-import HiveEntitlements
+import HivePass
 import StoreKit
 import SwiftUI
 
 // Paid add-ons on screen (Hive build plan 2026-12-05, build 2). The data and the StoreKit store live in hive-kit's
-// HiveEntitlements; these are the views. Never hide a paid feature silently: show the locked card, which opens the
+// HivePass; these are the views. Never hide a paid feature silently: show the locked card, which opens the
 // paywall sheet (audit 4, module map rule 4).
 
 /// One line of the "what it adds" list on the paywall.
@@ -89,7 +89,7 @@ public struct HivePaywallPlans: Equatable, Sendable {
 
 /// The paywall sheet for one add-on: its own plans, plus a "Bundles" tab with the bundles that hold it. Built on
 /// Apple's `SubscriptionStoreView`, so prices, trial wording, the auto-renew disclosure and the buy buttons are StoreKit's
-/// own. Restore Purchases, Terms and Privacy are always visible (Guideline 3.1.2). Needs `.hiveEntitlements(store)` above.
+/// own. Restore Purchases, Terms and Privacy are always visible (Guideline 3.1.2). Needs `.hivePass(store)` above.
 public struct HivePaywallSheet: View {
     let entitlement: Entitlement
     let subtitle: String

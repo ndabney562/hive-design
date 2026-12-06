@@ -1,5 +1,5 @@
 #if canImport(UIKit)
-import HiveEntitlements
+import HivePass
 import SwiftUI
 import Testing
 import UIKit
