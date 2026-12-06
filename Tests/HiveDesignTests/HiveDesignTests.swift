@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(SwiftUI)
 import SwiftUI
+#endif
 import Testing
 @testable import HiveDesign
 import HiveKit
@@ -44,6 +46,7 @@ enum CSSTokens {
     }
 }
 
+#if canImport(SwiftUI)
 struct HexagonTests {
     @Test func sixCornersInsideItsFrame() {
         let r = CGRect(x: 0, y: 0, width: 20, height: 17.3)
@@ -53,6 +56,7 @@ struct HexagonTests {
         #expect(!Hexagon().path(in: r).contains(CGPoint(x: 0.5, y: 0.5)), "corners are cut")
     }
 }
+#endif
 
 struct IconTests {
     /// Every name HMIcon lists has an image set in the package's catalog.

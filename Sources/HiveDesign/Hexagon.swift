@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import SwiftUI
 
 /// A flat-topped hexagon, the Hive apps' shape (their icons, HiveScore's status lights).
@@ -17,3 +18,4 @@ public nonisolated struct Hexagon: Shape {
         }
     }
 }
+#endif
