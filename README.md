@@ -1,10 +1,22 @@
-# HiveDesign
+<div align="center">
 
-The shared look of the Hive apps (HiveMind, HiveScore, HiveTempo, HiveRounds) as one Swift package, so they cannot drift apart.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/hive-design-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/hive-design-light.svg">
+  <img alt="HiveDesign" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/hive-design-dark.svg" width="100%">
+</picture>
 
-![Swift](https://img.shields.io/badge/Swift-6.0-D97706?style=flat-square&labelColor=0F172A)
-![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20macOS-D97706?style=flat-square&labelColor=0F172A)
-![Dependency](https://img.shields.io/badge/Core-HiveKit%20%2B%20HivePass-D97706?style=flat-square&labelColor=0F172A)
+<h1>HiveDesign</h1>
+
+<p><b>Shared SwiftUI design tokens, typography roles, and UI components for the Hive app family</b></p>
+
+<p><code>Swift 6.0 · SwiftUI · iOS & macOS</code></p>
+
+<p><a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
+
+</div>
+
+<br/>
 
 ## Overview
 
@@ -35,3 +47,28 @@ For the "How to use" guide (1.7.0, data from `hive-kit` 1.8.0): put `Guide.json`
 1. Change the colour in HiveMind's `integrations/ui/app.css` first, then copy it into `Sources/HiveDesign/ThemeTokens.swift`.
 2. Run `swift test` (macOS) and `xcodebuild -scheme HiveDesign -destination 'generic/platform=iOS Simulator' build`.
 3. Tag a new version (`git tag 1.0.1 && git push --tags`) and update the consuming apps' package version.
+
+<br/>
+
+## Connected Projects
+
+| Project | Relationship | Links |
+|---|---|---|
+| **HiveKit** | Shared Foundation logic, feed sync & Keychain auth | [Repository](https://github.com/ndabney562/hive-kit) |
+| **HiveMind AI (HiveTempo)** | Landing page & docs for HiveMind AI (HiveTempo) | [Live](https://ndabney562.github.io/hivetempo-site/) · [Repository](https://github.com/ndabney562/hivetempo-site) |
+| **HiveMind (Phone App)** | Phone-first PWA & Shortcuts AI router | [Live](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app) |
+| **HiveMind Studio** | Public home for HiveMind Studio publishing | [Live](https://ndabney562.github.io/hivemind-studio/) · [Repository](https://github.com/ndabney562/hivemind-studio) |
+
+<br/>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/dividers/rule-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/dividers/rule-light.svg">
+  <img alt="" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/dividers/rule-dark.svg" width="100%">
+</picture>
+
+<sub>Part of <a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Editorial Engineering Studio</sub>
+
+</div>
