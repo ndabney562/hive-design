@@ -1,20 +1,72 @@
 #if canImport(UIKit)
 import HiveKit
 import SwiftUI
+import UIKit
 
 /// The "How to use" guide (spec docs/superpowers/specs/2026-11-11-hive-guide-design.md): a searchable list of
 /// "How do I…?" cards, each opening its numbered steps. Shown in a sheet from the ☰ menu's top row.
 public struct HiveGuideView: View {
     let guide: Guide
+    let ai: HiveAI?
     @State private var query = ""
+    @State private var question = ""
+    @State private var asking = false
+    @State private var askResult: HiveAIResult?
+    @State private var copiedPrompt = false
     @Environment(\.dismiss) private var dismiss
 
-    public init(guide: Guide) { self.guide = guide }
+    public init(guide: Guide, ai: HiveAI? = nil) {
+        self.guide = guide
+        self.ai = ai
+    }
 
     public var body: some View {
         NavigationStack {
             let found = guide.search(query)
             List {
+                if let ai {
+                    Section("Ask the guide") {
+                        HStack(spacing: 10) {
+                            TextField("Ask a question", text: $question)
+                                .textInputAutocapitalization(.sentences)
+                                .accessibilityIdentifier("guideAskField")
+                            Button("Ask") {
+                                let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard !trimmed.isEmpty else { return }
+                                asking = true
+                                copiedPrompt = false
+                                Task {
+                                    askResult = await guide.ask(trimmed, using: ai)
+                                    asking = false
+                                }
+                            }
+                            .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || asking)
+                            .accessibilityIdentifier("guideAskButton")
+                        }
+                        if asking {
+                            ProgressView()
+                        } else if let askResult {
+                            switch askResult {
+                            case .answer(let text, _) where !text.isEmpty:
+                                Text(text).hmText(.body).accessibilityIdentifier("guideAskAnswer")
+                            case .answer:
+                                EmptyView()
+                            case .pastePrompt(let prompt):
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("No AI engine is ready on this device. Copy this prompt into Claude or ChatGPT:")
+                                        .hmText(.support)
+                                    Button(copiedPrompt ? "Copied" : "Copy prompt") {
+                                        UIPasteboard.general.string = prompt
+                                        copiedPrompt = true
+                                    }
+                                    .accessibilityIdentifier("guideAskCopyPrompt")
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                    }
+                    .listRowBackground(Color.hm(.panel))
+                }
                 ForEach(found) { card in
                     NavigationLink {
                         HiveGuideCardView(card: card)

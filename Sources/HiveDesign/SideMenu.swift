@@ -10,15 +10,17 @@ public struct HiveSideMenu<Rows: View, Footer: View>: View {
     let name: String
     let mark: Image?
     let guide: Guide?
+    let guideAI: HiveAI?
     let rows: Rows
     let footer: Footer
     @State private var showGuide = false
 
-    public init(name: String, mark: Image? = nil, guide: Guide? = .main, @ViewBuilder rows: () -> Rows,
-                @ViewBuilder footer: () -> Footer) {
+    public init(name: String, mark: Image? = nil, guide: Guide? = .main, guideAI: HiveAI? = nil,
+                @ViewBuilder rows: () -> Rows, @ViewBuilder footer: () -> Footer) {
         self.name = name
         self.mark = mark
         self.guide = guide
+        self.guideAI = guideAI
         self.rows = rows()
         self.footer = footer()
     }
@@ -52,14 +54,15 @@ public struct HiveSideMenu<Rows: View, Footer: View>: View {
         // so the largest accessibility sizes never break a name mid-word ("HiveRo|unds"). VoiceOver reads it in full.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .sheet(isPresented: $showGuide) {
-            if let guide { HiveGuideView(guide: guide) }
+            if let guide { HiveGuideView(guide: guide, ai: guideAI) }
         }
     }
 }
 
 extension HiveSideMenu where Footer == EmptyView {
-    public init(name: String, mark: Image? = nil, guide: Guide? = .main, @ViewBuilder rows: () -> Rows) {
-        self.init(name: name, mark: mark, guide: guide, rows: rows) { EmptyView() }
+    public init(name: String, mark: Image? = nil, guide: Guide? = .main, guideAI: HiveAI? = nil,
+                @ViewBuilder rows: () -> Rows) {
+        self.init(name: name, mark: mark, guide: guide, guideAI: guideAI, rows: rows) { EmptyView() }
     }
 }
 
