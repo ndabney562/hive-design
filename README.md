@@ -12,6 +12,9 @@
 
 </div>
 
+> [!TIP]
+> **TL;DR:** The shared SwiftUI design system (`ThemeTokens`, `HMTextRole`, icons, and `HiveMenuShell`) keeping every Hive iOS and macOS app visually unified.
+
 <br/>
 
 ## Overview
@@ -23,14 +26,11 @@
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Tokens["ThemeTokens (Light & Dark)"] --> Views["HM Views & Menu Shell"]
-  Icons["Icons.xcassets (SVG Line Icons)"] --> Views
-  Kit["HiveKit & HivePass"] --> Guide["Guide & Paywall Views"]
-  Views --> Apps["Hive Apps (HiveMind, HiveScore, HiveTempo, HiveRounds)"]
-  Guide --> Apps
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-light.svg">
+  <img alt="hive-design workflow diagram" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-dark.svg" width="100%">
+</picture>
 
 ## Use it
 
