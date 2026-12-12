@@ -8,12 +8,30 @@
 
 <br/>
 
-<p><code>Swift 6.0 · SwiftUI · iOS & macOS</code> · <a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
+<p><a href="#what-this-is">What This Is</a> · <a href="#how-it-works">How It Works</a> · <a href="#for-developers">For Developers</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
 
 </div>
 
-> [!TIP]
-> **TL;DR:** The shared SwiftUI design system (`ThemeTokens`, `HMTextRole`, icons, and `HiveMenuShell`) keeping every Hive iOS and macOS app visually unified.
+## What This Is
+
+**HiveDesign** is the shared visual design kit used by all of Noah's iPhone and Mac apps in the Hive family.
+
+- **One consistent look:** Shares the exact same colors, light/dark modes, icons, and readable text styles across every app.
+- **Ready-made screens & menus:** Provides buttons, cards, and navigation menus so new apps look polished from day one.
+- **Built for accessibility:** Supports VoiceOver and large iPhone text sizes out of the box.
+
+## How It Works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-light.svg">
+  <img alt="How HiveDesign works" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-dark.svg" width="100%">
+</picture>
+
+
+<a id="for-developers"></a>
+<details>
+<summary><b>For Developers — Technical Architecture, Setup &amp; Tests</b></summary>
 
 <br/>
 
@@ -25,12 +43,6 @@
 - **Shared logic:** HTTP, GitHub, and TestFlight utilities live in [hive-kit](https://github.com/ndabney562/hive-kit).
 
 ## Architecture
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-light.svg">
-  <img alt="hive-design workflow diagram" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-design-dark.svg" width="100%">
-</picture>
 
 ## Use it
 
@@ -44,14 +56,13 @@ For the "How to use" guide (1.7.0, data from `hive-kit` 1.8.0): put `Guide.json`
 2. Run `swift test` (macOS) and `xcodebuild -scheme HiveDesign -destination 'generic/platform=iOS Simulator' build`.
 3. Tag a new version (`git tag 1.0.1 && git push --tags`) and update the consuming apps' package version.
 
-<br/>
+</details>
 
 ## Connected Projects
 
-- **HiveKit** — Shared Foundation logic, feed sync & Keychain auth · [Repository](https://github.com/ndabney562/hive-kit)
-- **HiveMind AI (HiveTempo)** — Landing page & docs for HiveMind AI (HiveTempo) · [**Live**](https://ndabney562.github.io/hivetempo-site/) · [Repository](https://github.com/ndabney562/hivetempo-site)
-- **HiveMind (Phone App)** — Phone-first PWA & Shortcuts AI router · [**Live**](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app)
-- **HiveMind Studio** — Public home for HiveMind Studio publishing · [**Live**](https://ndabney562.github.io/hivemind-studio/) · [Repository](https://github.com/ndabney562/hivemind-studio)
+- **HiveKit** — Shared sync and sign-in engine behind Hive apps · [About](https://github.com/ndabney562/hive-kit)
+- **HiveTempo Studio** — iPhone studio for social publishing and AI coaching · [**Try it**](https://ndabney562.github.io/hivetempo-site/) · [About](https://github.com/ndabney562/hivetempo-site)
+- **HiveMind (Phone App)** — Ask Apple, Claude & ChatGPT from one iPhone screen · [**Try it**](https://ndabney562.github.io/hivemind-app/) · [About](https://github.com/ndabney562/hivemind-app)
 
 <br/>
 
@@ -63,6 +74,6 @@ For the "How to use" guide (1.7.0, data from `hive-kit` 1.8.0): put `Guide.json`
   <img alt="" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/dividers/rule-dark.svg" width="100%">
 </picture>
 
-<sub>Part of <a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Editorial Engineering Studio</sub>
+<sub><a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Brooklyn, NY</sub>
 
 </div>
