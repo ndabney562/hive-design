@@ -66,7 +66,13 @@ struct TilesLookTests {
         #expect(TileType.big.size == 50)
         #expect(TileType.mid.size == 30)
         #expect(TileType.label.size == 13)
-        #expect(TileType.allCases.allSatisfy { $0.rounded == ($0 != .label && $0 != .row) })
+        #expect(TileType.meta.size == 15)
+        #expect(TileType.chip.size == 14)
+        // Look A (Noah, 2026-12-14): Avenir Next only, titles Bold, text Medium, numbers DemiBold.
+        #expect(TileType.allCases.allSatisfy { $0.postScriptName.hasPrefix("AvenirNext-") && !$0.rounded })
+        #expect(TileType.title.postScriptName == "AvenirNext-Bold")
+        #expect(TileType.row.postScriptName == "AvenirNext-Medium")
+        #expect(TileType.big.postScriptName == "AvenirNext-DemiBold")
     }
 
     /// Every tappable part is at least 44 pt.
@@ -121,6 +127,19 @@ import SwiftUI
     #expect(TileProgress.fillWidth(0.5, track: 200) == 100)
     #expect(TileProgress.fillWidth(2, track: 200) == 200)
     #expect(TileProgress.fillWidth(0.5, track: 6) == 6)
+}
+
+/// Look A faces exist on iOS (built in, no font files) and the app-wide switch maps weights to them.
+@Test func lookAFacesAreBuiltIn() {
+    for role in TileType.allCases { #expect(UIFont(name: role.postScriptName, size: 17) != nil, "\(role)") }
+    #expect(HMTypeface.avenirName(.regular) == "AvenirNext-Medium")
+    #expect(HMTypeface.avenirName(.semibold) == "AvenirNext-DemiBold")
+    #expect(HMTypeface.avenirName(.bold) == "AvenirNext-Bold")
+    #expect(HMTypeface.avenirName(.black) == "AvenirNext-Heavy")
+    for w: UIFont.Weight in [.regular, .semibold, .bold, .heavy] {
+        #expect(UIFont(name: HMTypeface.avenirName(w), size: 15) != nil)
+    }
+    #expect(HMTypeface.current == .system, "other Hive apps keep SF Pro by default")
 }
 
 @Test func tileFontsScaleFromTheEnvironmentTextStyle() {

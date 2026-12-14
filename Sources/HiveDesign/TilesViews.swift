@@ -28,7 +28,8 @@ private struct TileFontModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let font = Font.system(size: size, weight: role.weight, design: role.rounded ? .rounded : .default)
+        // Look A: Avenir Next. `fixedSize` because @ScaledMetric already applies the reader's text size.
+        let font = Font.custom(role.postScriptName, fixedSize: size)
         content.font(role.monospacedDigits ? font.monospacedDigit() : font)
     }
 }
@@ -41,22 +42,23 @@ public extension TileType {
         case .mid: .title
         case .small: .title3
         case .label: .footnote
-        case .row: .body
+        case .row, .rowTitle: .body
+        case .meta: .subheadline
+        case .chip: .footnote
         }
     }
 
     /// The weight from the render.
     var weight: Font.Weight {
         switch self {
-        case .title, .small: .heavy
-        case .big, .mid: .black
-        case .label: .bold
-        case .row: .regular
+        case .title, .mid, .small: .bold
+        case .big, .label, .rowTitle, .chip: .semibold
+        case .row, .meta: .medium
         }
     }
 
     /// Numbers that count up keep their width.
-    var monospacedDigits: Bool { self == .big || self == .mid }
+    var monospacedDigits: Bool { self == .big || self == .mid || self == .meta }
 }
 
 public extension View {
@@ -150,7 +152,7 @@ public struct TilePillButtonStyle: ButtonStyle {
         case (.secondary, false): (Color.tl(.ink).opacity(0.1), Color.tl(.ink))
         }
         configuration.label
-            .font(.system(.body, design: .default).weight(kind == .primary ? .bold : .semibold))
+            .font(.custom(kind == .primary ? "AvenirNext-Bold" : "AvenirNext-DemiBold", size: 17, relativeTo: .body))
             .foregroundStyle(text)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 18).padding(.vertical, 10)
@@ -216,7 +218,7 @@ public struct TilesSegment<ID: Hashable>: View {
                 let on = option.id == selection
                 Button { selection = option.id } label: {
                     Text(option.title)
-                        .font(.subheadline.weight(.bold))
+                        .font(.custom("AvenirNext-DemiBold", size: 15, relativeTo: .subheadline))
                         .foregroundStyle(on ? Color.tl(.onInk) : Color.tl(.chipText))
                         .padding(.horizontal, 16)
                         .frame(minHeight: TilesMetrics.segmentHeight)
