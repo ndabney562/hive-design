@@ -108,6 +108,16 @@ struct ContrastTests {
 }
 
 struct SlideToConfirmTests {
+    #if canImport(UIKit)
+    /// Other Hive apps keep the classic slider; only an explicit `.hmSlideLook(.tiles)` switches (2026-12-14).
+    @Test func slideLookDefaultsToClassic() {
+        var env = EnvironmentValues()
+        #expect(env.hmSlideLook == .classic)
+        env.hmSlideLook = .tiles
+        #expect(env.hmSlideLook == .tiles)
+    }
+    #endif
+
     @Test func runLeavesRoomForTheThumb() {
         #expect(SlideToConfirm.run(trackWidth: 362, thumb: 48, inset: 4) == 306)
         #expect(SlideToConfirm.run(trackWidth: 40, thumb: 48, inset: 4) == 0)

@@ -135,6 +135,25 @@ public struct HMStatus: View {
 /// Slide to confirm (Noah, 2026-11-07: HiveScore's Optimize "should be a slider on mobile"): drag the thumb across
 /// the track to run `action`, so a stray tap can't start it. With VoiceOver, Switch Control or the largest text sizes
 /// it is a plain primary button instead, which is easier to use there.
+/// Which look `HMSlideToConfirm` draws in: `.classic` (the dashboard tokens, every Hive app's default) or `.tiles`
+/// (look 2b: white track, violet fill and thumb), set with `.hmSlideLook(.tiles)` (Noah, 2026-12-14: HiveMind AI's
+/// Slide to optimize must match its tiles).
+public enum HMSlideLook: Sendable { case classic, tiles }
+
+private struct HMSlideLookKey: EnvironmentKey { static let defaultValue = HMSlideLook.classic }
+
+public extension EnvironmentValues {
+    var hmSlideLook: HMSlideLook {
+        get { self[HMSlideLookKey.self] }
+        set { self[HMSlideLookKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Draws every `HMSlideToConfirm` inside in `look`.
+    func hmSlideLook(_ look: HMSlideLook) -> some View { environment(\.hmSlideLook, look) }
+}
+
 public struct HMSlideToConfirm: View {
     let title: String
     var value: String?
@@ -151,6 +170,8 @@ public struct HMSlideToConfirm: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.hmSlideLook) private var look
+    @Environment(\.colorScheme) private var scheme
 
     /// `title` e.g. "Slide to optimize"; `value` e.g. "+0.8"; `workingTitle` shows with a spinner while `isWorking`.
     public init(_ title: String, value: String? = nil, workingTitle: String = "Working…", isWorking: Bool = false,
@@ -192,18 +213,18 @@ public struct HMSlideToConfirm: View {
             let run = SlideToConfirm.run(trackWidth: geo.size.width, thumb: thumb, inset: inset)
             let progress = SlideToConfirm.progress(translation: drag, run: run)
             ZStack(alignment: rtl ? .trailing : .leading) {
-                Capsule().fill(Color.hm(.raise))
-                Capsule().fill(LinearGradient.hmAction)
+                Capsule().fill(trackFill)
+                Capsule().fill(actionFill)
                     .frame(width: thumb + 2 * inset + drag)
                     .opacity(isEnabled ? 0.35 + 0.65 * progress : 0)
-                Capsule().strokeBorder(Color.hm(.edge))
+                Capsule().strokeBorder(edge)
                 Group {
                     if isWorking {
                         HStack(spacing: 8) { ProgressView(); Text(workingTitle).hmText(.emphasis) }
                     } else {
                         HStack(spacing: 8) {
-                            Text(title).hmText(.emphasis, color: isEnabled ? .ink : .muted)
-                            if let value { Text(value).hmText(.emphasis, color: isEnabled ? .accent : .muted).monospacedDigit() }
+                            Text(title).hmText(.emphasis, tint: titleColor)
+                            if let value { Text(value).hmText(.emphasis, tint: valueColor).monospacedDigit() }
                         }
                         .opacity(1 - min(1, progress * 1.6))
                     }
@@ -213,10 +234,10 @@ public struct HMSlideToConfirm: View {
                 // padding in the slider's physical left-to-right space: room for the thumb on the side it starts
                 .padding(rtl ? .trailing : .leading, thumb + 2 * inset + 8).padding(rtl ? .leading : .trailing, 16)
                 .frame(maxWidth: .infinity)
-                Circle().fill(isEnabled ? AnyShapeStyle(LinearGradient.hmAction) : AnyShapeStyle(Color.hm(.edge)))
+                Circle().fill(isEnabled ? AnyShapeStyle(actionFill) : AnyShapeStyle(edge))
                     .frame(width: thumb, height: thumb)
                     .overlay(Image(systemName: rtl ? "chevron.left.2" : "chevron.right.2").font(.system(size: thumb * 0.36, weight: .bold))
-                        .foregroundStyle(Color.hm(.onGrad)))
+                        .foregroundStyle(thumbIcon))
                     .offset(x: rtl ? -(inset + drag) : inset + drag)
                     .opacity(isWorking ? 0 : 1)
                     .gesture(DragGesture(minimumDistance: 0)
@@ -244,6 +265,18 @@ public struct HMSlideToConfirm: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { if !isWorking { action() } }
     }
+
+    private var tiles: Bool { look == .tiles }
+    private var trackFill: Color { tiles ? .tl(.card) : .hm(.raise) }
+    private var edge: Color { tiles ? .tl(.ring) : .hm(.edge) }
+    private var actionFill: LinearGradient {
+        tiles ? LinearGradient(colors: [.tl(.violetA), .tl(.violetB)], startPoint: .topLeading, endPoint: .bottomTrailing)
+              : .hmAction
+    }
+    private var titleColor: Color { tiles ? (isEnabled ? .tl(.ink) : .tl(.faint)) : .hm(isEnabled ? .ink : .muted) }
+    /// Bright violet on the dark track: `.violetA` on dark `.card` is only 3:1 (Codex, hive-design#37).
+    private var valueColor: Color { tiles ? (isEnabled ? .tl(scheme == .dark ? .glow : .violetA) : .tl(.faint)) : .hm(isEnabled ? .accent : .muted) }
+    private var thumbIcon: Color { tiles ? .white : .hm(.onGrad) }
 
     private func settle() {
         if reduceMotion { drag = 0 } else { withAnimation(.snappy) { drag = 0 } }
