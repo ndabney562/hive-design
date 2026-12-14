@@ -328,7 +328,7 @@ public struct TileProgress: View {
     public init(_ value: Double) { self.value = min(1, max(0, value)) }
 
     /// Fill width: nothing at zero, at least a visible 8 pt dot once started, never past the track.
-    public static func fillWidth(_ value: Double, track: CGFloat) -> CGFloat {
+    nonisolated public static func fillWidth(_ value: Double, track: CGFloat) -> CGFloat {
         let v = min(1, max(0, value))
         guard v > 0, track > 0 else { return 0 }
         return min(track, max(8, track * v))
