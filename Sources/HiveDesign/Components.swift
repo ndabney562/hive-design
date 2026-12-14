@@ -171,6 +171,7 @@ public struct HMSlideToConfirm: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.layoutDirection) private var direction
     @Environment(\.hmSlideLook) private var look
+    @Environment(\.colorScheme) private var scheme
 
     /// `title` e.g. "Slide to optimize"; `value` e.g. "+0.8"; `workingTitle` shows with a spinner while `isWorking`.
     public init(_ title: String, value: String? = nil, workingTitle: String = "Working…", isWorking: Bool = false,
@@ -273,7 +274,8 @@ public struct HMSlideToConfirm: View {
               : .hmAction
     }
     private var titleColor: Color { tiles ? (isEnabled ? .tl(.ink) : .tl(.faint)) : .hm(isEnabled ? .ink : .muted) }
-    private var valueColor: Color { tiles ? (isEnabled ? .tl(.violetA) : .tl(.faint)) : .hm(isEnabled ? .accent : .muted) }
+    /// Bright violet on the dark track: `.violetA` on dark `.card` is only 3:1 (Codex, hive-design#37).
+    private var valueColor: Color { tiles ? (isEnabled ? .tl(scheme == .dark ? .glow : .violetA) : .tl(.faint)) : .hm(isEnabled ? .accent : .muted) }
     private var thumbIcon: Color { tiles ? .white : .hm(.onGrad) }
 
     private func settle() {
