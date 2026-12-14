@@ -16,22 +16,52 @@ public extension Color {
     }
 }
 
-public extension Font {
-    /// A Tiles type role at the render's size, scaled with the reader's text size.
-    static func tile(_ role: TileType) -> Font {
-        let (weight, style): (UIFont.Weight, UIFont.TextStyle) = switch role {
-        case .title: (.heavy, .largeTitle)
-        case .big: (.black, .largeTitle)
-        case .mid: (.black, .title1)
-        case .small: (.heavy, .title3)
-        case .label: (.bold, .footnote)
-        case .row: (.regular, .body)
-        }
-        var font = UIFont.systemFont(ofSize: role.size, weight: weight)
-        if role.rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: role.size) }
-        let scaled = Font(UIFontMetrics(forTextStyle: style).scaledFont(for: font))
-        return role == .big || role == .mid ? scaled.monospacedDigit() : scaled
+/// Scales a Tiles type role with the reader's text size, read from the SwiftUI environment,
+/// so `.dynamicTypeSize(...)` caps and scoped sizes apply (Codex review, hive-design#36).
+private struct TileFontModifier: ViewModifier {
+    let role: TileType
+    @ScaledMetric private var size: CGFloat
+
+    init(role: TileType) {
+        self.role = role
+        _size = ScaledMetric(wrappedValue: role.size, relativeTo: role.textStyle)
     }
+
+    func body(content: Content) -> some View {
+        let font = Font.system(size: size, weight: role.weight, design: role.rounded ? .rounded : .default)
+        content.font(role.monospacedDigits ? font.monospacedDigit() : font)
+    }
+}
+
+public extension TileType {
+    /// The text style a role scales with.
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .title, .big: .largeTitle
+        case .mid: .title
+        case .small: .title3
+        case .label: .footnote
+        case .row: .body
+        }
+    }
+
+    /// The weight from the render.
+    var weight: Font.Weight {
+        switch self {
+        case .title, .small: .heavy
+        case .big, .mid: .black
+        case .label: .bold
+        case .row: .regular
+        }
+    }
+
+    /// Numbers that count up keep their width.
+    var monospacedDigits: Bool { self == .big || self == .mid }
+}
+
+public extension View {
+    /// A Tiles type role at the render's size, scaled with the reader's text size.
+    func tileFont(_ role: TileType) -> some View { modifier(TileFontModifier(role: role)) }
 }
 
 private struct TileStyleKey: EnvironmentKey {
@@ -93,7 +123,7 @@ public struct TileLabel: View {
     public init(_ text: String) { self.text = text }
 
     public var body: some View {
-        Text(text).font(.tile(.label)).foregroundStyle(Color.tl((tile ?? .white).softText))
+        Text(text).tileFont(.label).foregroundStyle(Color.tl((tile ?? .white).softText))
     }
 }
 
@@ -297,12 +327,19 @@ public struct TileProgress: View {
     @Environment(\.tileStyle) private var tile
     public init(_ value: Double) { self.value = min(1, max(0, value)) }
 
+    /// Fill width: nothing at zero, at least a visible 8 pt dot once started, never past the track.
+    public static func fillWidth(_ value: Double, track: CGFloat) -> CGFloat {
+        let v = min(1, max(0, value))
+        guard v > 0, track > 0 else { return 0 }
+        return min(track, max(8, track * v))
+    }
+
     public var body: some View {
         let dark = tile?.isDark ?? false
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(dark ? Color.white.opacity(0.15) : Color.tl(.ink).opacity(0.1))
-                Capsule().fill(dark ? Color.tl(.glow) : Color.tl(.violetA)).frame(width: max(8, g.size.width * value))
+                Capsule().fill(dark ? Color.tl(.glow) : Color.tl(.violetA)).frame(width: Self.fillWidth(value, track: g.size.width))
             }
         }
         .frame(height: 8)

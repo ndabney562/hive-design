@@ -110,3 +110,23 @@ struct TilesLookTests {
         return (h, mx == 0 ? 0 : d / mx)
     }
 }
+
+#if canImport(UIKit)
+import SwiftUI
+
+@Test func progressShowsNothingAtZero() {
+    #expect(TileProgress.fillWidth(0, track: 200) == 0)
+    #expect(TileProgress.fillWidth(-1, track: 200) == 0)
+    #expect(TileProgress.fillWidth(0.01, track: 200) == 8)
+    #expect(TileProgress.fillWidth(0.5, track: 200) == 100)
+    #expect(TileProgress.fillWidth(2, track: 200) == 200)
+    #expect(TileProgress.fillWidth(0.5, track: 6) == 6)
+}
+
+@Test func tileFontsScaleFromTheEnvironmentTextStyle() {
+    #expect(TileType.title.textStyle == .largeTitle)
+    #expect(TileType.label.textStyle == .footnote)
+    #expect(TileType.row.textStyle == .body)
+    #expect(TileType.big.monospacedDigits && TileType.mid.monospacedDigits && !TileType.row.monospacedDigits)
+}
+#endif
