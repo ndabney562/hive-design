@@ -33,7 +33,7 @@ public enum TilesTokens {
         .bar: 0x17122E, .barIcon: 0x8F89A8, .barOnA: 0xA78BFA, .barOnB: 0x7C3AED,
     ]
     public static let dark: [TilesToken: UInt32] = [
-        .bg: 0x0E0B19, .ink: 0xEEEAF8, .faint: 0xA39DBD, .chipText: 0xC9C3E0, .line: 0x2A2440, .ring: 0x5A5278,
+        .bg: 0x0E0B19, .ink: 0xEEEAF8, .faint: 0xBAB4D4, .chipText: 0xC9C3E0, .line: 0x2A2440, .ring: 0x5A5278,
         .card: 0x1C1730, .chip: 0x221C3A, .onInk: 0x17122E,
         .violetA: 0x7C3AED, .violetB: 0x5B21B6, .violetC: 0x3B1580, .midA: 0x7840EC, .midB: 0x6D28D9,
         .inkTileA: 0x2E2650, .inkTileB: 0x1A1430, .lavenderA: 0x3A2E6A, .lavenderB: 0x2A2152, .onLavender: 0xF0EAFF,
@@ -91,10 +91,13 @@ public enum TileStyle: String, CaseIterable, Sendable {
 }
 
 /// The render's type sizes; every one grows with Dynamic Type.
+/// Look A (Noah, 2026-12-14: "look A"): Avenir Next throughout, titles Bold, text Medium, numbers DemiBold with
+/// tabular digits. Source: side-session notes type-samples/gen.py (LOOKS["A"]) and the approved rest*.py renders.
 public enum TileType: String, CaseIterable, Sendable {
-    /// Tab title (34 heavy rounded), big number (50 black), mid number or tile title (30 black), small tile title (21),
-    /// label (13 bold), list row (17).
-    case title, big, mid, small, label, row
+    /// Tab title (34 bold), big number (50 demibold), mid number or tile title (30 bold), small tile title (21 bold),
+    /// label (13 demibold), list row (17 medium), row title (17 demibold), meta line (15 medium, quiet colour),
+    /// chip text (14 demibold).
+    case title, big, mid, small, label, row, rowTitle, meta, chip
 
     public var size: Double {
         switch self {
@@ -103,11 +106,23 @@ public enum TileType: String, CaseIterable, Sendable {
         case .mid: 30
         case .small: 21
         case .label: 13
-        case .row: 17
+        case .row, .rowTitle: 17
+        case .meta: 15
+        case .chip: 14
         }
     }
 
-    public var rounded: Bool { self != .label && self != .row }
+    /// Look A uses no rounded system face; kept for callers that read it.
+    public var rounded: Bool { false }
+
+    /// The Avenir Next face for the role (built into iOS; no font files shipped).
+    public var postScriptName: String {
+        switch self {
+        case .title, .mid, .small: "AvenirNext-Bold"
+        case .big, .label, .rowTitle, .chip: "AvenirNext-DemiBold"
+        case .row, .meta: "AvenirNext-Medium"
+        }
+    }
 }
 
 /// Sizes from the render; tap targets are 44 pt or more.

@@ -27,6 +27,33 @@ public extension LinearGradient {
                                             startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 
+/// The app-wide face behind `HMFont` and `HMType`. `.system` (SF Pro / SF Pro Rounded) is every Hive app's default;
+/// HiveMind AI sets `.avenirNext` at launch for look A (Noah, 2026-12-14), so its older font calls follow the look too.
+public enum HMTypeface: Sendable {
+    case system, avenirNext
+
+    /// Set once at launch, before the first view draws.
+    nonisolated(unsafe) public static var current: HMTypeface = .system
+
+    /// The Avenir Next face for a weight: Medium for regular text (look A body), DemiBold, Bold, Heavy.
+    public static func avenirName(_ weight: UIFont.Weight) -> String {
+        switch weight {
+        case .heavy, .black: "AvenirNext-Heavy"
+        case .bold: "AvenirNext-Bold"
+        case .semibold: "AvenirNext-DemiBold"
+        default: "AvenirNext-Medium"
+        }
+    }
+
+    /// A UIFont in the current face; SF Pro (or Rounded) when `.system` or when Avenir Next is missing.
+    public static func uiFont(size: CGFloat, weight: UIFont.Weight, rounded: Bool = false) -> UIFont {
+        if current == .avenirNext, let f = UIFont(name: avenirName(weight), size: size) { return f }
+        var font = UIFont.systemFont(ofSize: size, weight: weight)
+        if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }
+        return font
+    }
+}
+
 /// The dashboard's sizes, scaled with Dynamic Type.
 /// Two faces (Noah, 2026-11-04: "Rounded display"): SF Pro Rounded, bold, for names, headings and numbers;
 /// SF Pro for reading text. Every size follows the reader's text size.
@@ -54,7 +81,8 @@ public enum HMFont {
     }
     /// Fixed-size faces for widgets, which have no room to grow with the text size.
     public static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular, rounded: Bool = false) -> Font {
-        .system(size: size, weight: weight, design: rounded ? .rounded : .default)
+        if HMTypeface.current == .avenirNext { return .custom(HMTypeface.avenirName(weight.uiWeight), fixedSize: size) }
+        return .system(size: size, weight: weight, design: rounded ? .rounded : .default)
     }
 }
 
@@ -62,9 +90,21 @@ private extension Font {
     /// SF Pro (or SF Pro Rounded) at the dashboard's size, scaled by the reader's text size like `style`.
     static func system(size: CGFloat, weight: UIFont.Weight = .regular, design: UIFontDescriptor.SystemDesign = .default,
                        relativeTo style: UIFont.TextStyle) -> Font {
-        var font = UIFont.systemFont(ofSize: size, weight: weight)
-        if let d = font.fontDescriptor.withDesign(design) { font = UIFont(descriptor: d, size: size) }
+        let font = HMTypeface.uiFont(size: size, weight: weight, rounded: design == .rounded)
         return Font(UIFontMetrics(forTextStyle: style).scaledFont(for: font))
+    }
+}
+
+extension Font.Weight {
+    /// The UIKit weight for a SwiftUI weight (Avenir Next face lookup).
+    var uiWeight: UIFont.Weight {
+        switch self {
+        case .black: .black
+        case .heavy: .heavy
+        case .bold: .bold
+        case .semibold: .semibold
+        default: .regular
+        }
     }
 }
 

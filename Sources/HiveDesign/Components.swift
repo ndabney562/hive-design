@@ -31,7 +31,9 @@ extension HMTextRole.Weight {
 public enum HMType {
     public static func font(_ role: HMTextRole, size: CGFloat) -> Font {
         let s = role.spec
-        let f = Font.system(size: size, weight: s.weight.font, design: s.rounded ? .rounded : .default)
+        let f = HMTypeface.current == .avenirNext
+            ? Font.custom(HMTypeface.avenirName(s.weight.uiFont), fixedSize: size)
+            : Font.system(size: size, weight: s.weight.font, design: s.rounded ? .rounded : .default)
         return role == .metric ? f.monospacedDigit() : f
     }
 }
